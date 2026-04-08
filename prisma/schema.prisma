@@ -1,0 +1,53 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Session {
+  id                  String    @id
+  shop                String
+  state               String
+  isOnline            Boolean   @default(false)
+  scope               String?
+  expires             DateTime?
+  accessToken         String
+  userId              BigInt?
+  firstName           String?
+  lastName            String?
+  email               String?
+  accountOwner        Boolean   @default(false)
+  locale              String?
+  collaborator        Boolean?  @default(false)
+  emailVerified       Boolean?  @default(false)
+  refreshToken        String?
+  refreshTokenExpires DateTime?
+}
+
+model ShopSettings {
+  id              String   @id @default(uuid())
+  shop            String   @unique
+  ratePerSqIn     Float    @default(0.02)
+  qtyTiersEnabled Boolean  @default(false)
+  qtyTiers        Json     @default("[{\"min\":1,\"max\":14,\"discount\":0},{\"min\":15,\"max\":49,\"discount\":0.20},{\"min\":50,\"max\":99,\"discount\":0.30},{\"min\":100,\"max\":249,\"discount\":0.40},{\"min\":250,\"max\":null,\"discount\":0.50}]")
+  sheetWidthIn    Float    @default(22)
+  maxHeightIn     Float    @default(60)
+  dpi             Int      @default(300)
+  gapIn           Float    @default(0.2)
+  updatedAt       DateTime @updatedAt
+}
+
+model UploadedFile {
+  id           String   @id @default(uuid())
+  token        String   @unique
+  shop         String
+  r2Key        String
+  originalName String
+  widthPx      Int
+  heightPx     Int
+  createdAt    DateTime @default(now())
+  expiresAt    DateTime
+}
